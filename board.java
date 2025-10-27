@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+
 public class board {
     int[][] pieces;
     int blackPoints;
@@ -63,6 +65,7 @@ public class board {
             else{
                 pieces[x][y]=2;
             }
+            this.capture(this.checkCapture(x, y));
             return true;
         }
         errorMsg+="\nYou can't play where a piece already exists.";
@@ -78,8 +81,25 @@ public class board {
         }
         return false;
     }
-    public void capture(int x,int y){
-        
+    public ArrayList<int[]> checkCapture(int x,int y){
+        ArrayList<int[]> opp = new ArrayList<>();
+        for (int i=-1;i<=1;i+=2){
+            if ((x+i)>=0 && (x+i)<pieces.length && pieces[x][y]!=pieces[x+i][y] && pieces[x+i][y]!=0){
+                opp.add(new int[]{x+i, y});
+            }
+            if ((y+i)>=0 && (y+i)<pieces.length && pieces[x][y]!=pieces[x][y+i] && pieces[x+i][y]!=0){
+                opp.add(new int[]{x, y+i});
+            }
+        }
+        return opp;
+    }
+    public void capture(ArrayList<int[]> opp){
+        for (int i=0;i<opp.size();i++){
+            for (int j=-1;j<=1;j+=2){
+                if ((opp.get(i)[0]+j)>=0 && (opp.get(i)[0]+j)<pieces.length && pieces[opp.get(i)[0]][opp.get(i)[1]]==pieces[opp.get(i)[0]+j][opp.get(i)[1]] && pieces[opp.get(i)[0]][opp.get(i)[1]]!=0){
+                }
+            }
+        }
     }
 }
 
