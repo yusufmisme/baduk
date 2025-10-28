@@ -1,4 +1,6 @@
 import java.util.ArrayList;
+import java.util.Arrays;
+
 
 public class board {
     int[][] pieces;
@@ -87,7 +89,7 @@ public class board {
             if ((x+i)>=0 && (x+i)<pieces.length && pieces[x][y]!=pieces[x+i][y] && pieces[x+i][y]!=0){
                 opp.add(new int[]{x+i, y});
             }
-            if ((y+i)>=0 && (y+i)<pieces.length && pieces[x][y]!=pieces[x][y+i] && pieces[x+i][y]!=0){
+            if ((y+i)>=0 && (y+i)<pieces.length && pieces[x][y]!=pieces[x][y+i] && pieces[x][y+i]!=0){
                 opp.add(new int[]{x, y+i});
             }
         }
@@ -96,10 +98,27 @@ public class board {
     public void capture(ArrayList<int[]> opp){
         for (int i=0;i<opp.size();i++){
             for (int j=-1;j<=1;j+=2){
-                if ((opp.get(i)[0]+j)>=0 && (opp.get(i)[0]+j)<pieces.length && pieces[opp.get(i)[0]][opp.get(i)[1]]==pieces[opp.get(i)[0]+j][opp.get(i)[1]] && pieces[opp.get(i)[0]][opp.get(i)[1]]!=0){
+                if ((opp.get(i)[0]+j)>=0 && (opp.get(i)[0]+j)<pieces.length && pieces[opp.get(i)[0]][opp.get(i)[1]]==pieces[opp.get(i)[0]+j][opp.get(i)[1]] && pieces[opp.get(i)[0]+j][opp.get(i)[1]]!=0){
+                    for (int[] checked : opp){
+                        if (!Arrays.equals(checked, new int[]{opp.get(i)[0]+j, opp.get(i)[1]})){
+                            opp.add(new int[]{opp.get(i)[0]+j, opp.get(i)[1]});// throws ConcurrentModificationException
+                        }
+                    }
+                }
+                if ((opp.get(i)[1]+j)>=0 && (opp.get(i)[1]+j)<pieces.length && pieces[opp.get(i)[0]][opp.get(i)[1]]==pieces[opp.get(i)[0]][opp.get(i)[1]+j] && pieces[opp.get(i)[0]][opp.get(i)[1]+j]!=0){
+                    for (int[] checked : opp){
+                        if (!Arrays.equals(checked, new int[]{opp.get(i)[0], opp.get(i)[1]+j})){
+                            opp.add(new int[]{opp.get(i)[0], opp.get(i)[1]+j});// throws ConcurrentModificationException
+                        }
+                    }   
                 }
             }
         }
+        System.out.println(
+            opp.stream()
+        .map(Arrays::toString)
+        .toList()
+        );
     }
 }
 
