@@ -1,5 +1,5 @@
 import java.util.Scanner;
-public class main {
+public class mainOne {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
         board board1 = new board();
