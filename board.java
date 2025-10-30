@@ -67,7 +67,7 @@ public class board {
             else{
                 pieces[x][y]=2;
             }
-            this.capture(this.checkCapture(x, y));
+            this.capture(this.checkCapture(x, y), x ,y);
             return true;
         }
         errorMsg+="\nYou can't play where a piece already exists.";
@@ -95,27 +95,39 @@ public class board {
         }
         return opp;
     }
-    public void capture(ArrayList<int[]> opp){
+    public boolean capture(ArrayList<int[]> opp,int x, int y){
         boolean in = false;
         for (int i=0;i<opp.size();i++){
+            //System.out.println("i="+i);
+            //System.out.println(opp.size());
             for (int j=-1;j<=1;j+=2){
+                //System.out.println("j="+j);
                 in = false;
                 if ((opp.get(i)[0]+j)>=0 && (opp.get(i)[0]+j)<pieces.length && pieces[opp.get(i)[0]][opp.get(i)[1]]==pieces[opp.get(i)[0]+j][opp.get(i)[1]] && pieces[opp.get(i)[0]+j][opp.get(i)[1]]!=0){
                     for (int k=0; k<opp.size();k++){
+                       // System.out.println("kx="+k);
                         //if (Arrays.equals(new int[]{opp.get(k)[0], opp.get(k)[1]}, new int[]{opp.get(i)[0]+j, opp.get(i)[1]})){
-                        if ((opp.get(k)[0] == opp.get(i)[0]+j)){
+                        if ((Arrays.equals(new int[]{opp.get(k)[0], opp.get(k)[1]}, new int[]{opp.get(i)[0]+j, opp.get(i)[1]}))){
+                            //System.out.println(new int[]{opp.get(k)[0], opp.get(k)[1]} == new int[]{opp.get(i)[0]+j, opp.get(i)[1]});
+                            //System.out.println(new int[]{opp.get(k)[0], opp.get(k)[1]});
+                            //System.out.println(new int[]{opp.get(i)[0]+j, opp.get(i)[1]});
                             in=true;
                         }
                     }
                     if (!in){
                         opp.add(new int[]{opp.get(i)[0]+j, opp.get(i)[1]});// throws ConcurrentModificationException
+                        //System.out.println("added "+new int[]{opp.get(i)[0]+j, opp.get(i)[1]});
                     }
                 }
                 in=false;
                 if ((opp.get(i)[1]+j)>=0 && (opp.get(i)[1]+j)<pieces.length && pieces[opp.get(i)[0]][opp.get(i)[1]]==pieces[opp.get(i)[0]][opp.get(i)[1]+j] && pieces[opp.get(i)[0]][opp.get(i)[1]+j]!=0){
                     for (int k=0; k<opp.size();k++){
+                        //System.out.println("ky="+k);
                         //if (Arrays.equals(new int[]{opp.get(k)[0], opp.get(k)[1]}, new int[]{opp.get(i)[0], opp.get(i)[1]+j})){
-                        if ((opp.get(k)[1] == opp.get(i)[1]+j)){
+                        if ((Arrays.equals(new int[]{opp.get(k)[0], opp.get(k)[1]}, new int[]{opp.get(i)[0], opp.get(i)[1]+j}))){
+                            //System.out.println(new int[]{opp.get(k)[0], opp.get(k)[1]} == new int[]{opp.get(i)[0]+j, opp.get(i)[1]});
+                            //System.out.println(new int[]{opp.get(k)[0], opp.get(k)[1]});
+                            //System.out.println(new int[]{opp.get(i)[0]+j, opp.get(i)[1]});
                             in=true;
                         }
                     }
@@ -125,11 +137,34 @@ public class board {
                 }
             }
         }
-        System.out.println(
+        /*System.out.println(
             opp.stream()
         .map(Arrays::toString)
         .toList()
-        );
+        );*/
+        if (opp.size()>0){
+            boolean captured = true;
+            for (int i=0;i<opp.size();i++){
+                for (int j=-1;j<=1;j+=2){
+                    if(((opp.get(i)[0]+j)>=0 && (opp.get(i)[0]+j)<pieces.length && pieces[opp.get(i)[0]+j][opp.get(i)[1]] == 0) || ((opp.get(i)[1]+j)>=0 && (opp.get(i)[1]+j)<pieces.length && pieces[opp.get(i)[0]][opp.get(i)[1]+j] == 0)){
+                        captured=false;
+                    }
+                }
+            }
+            if (captured){
+                for (int i=0;i<opp.size();i++){
+                    if (pieces[opp.get(i)[0]][opp.get(i)[1]]==2){
+                        blackPoints+=1;
+                    }
+                    else{
+                        whitePoints+=1;
+                    }
+                    pieces[opp.get(i)[0]][opp.get(i)[1]]=0;
+                }
+            }
+            //System.out.println(captured);
+        }
+        return true;
     }
 }
 
