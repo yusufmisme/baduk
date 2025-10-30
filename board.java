@@ -99,6 +99,7 @@ public class board {
         boolean in = false;
         for (int i=0;i<opp.size();i++){
             for (int j=-1;j<=1;j+=2){
+                in = false;
                 if ((opp.get(i)[0]+j)>=0 && (opp.get(i)[0]+j)<pieces.length && pieces[opp.get(i)[0]][opp.get(i)[1]]==pieces[opp.get(i)[0]+j][opp.get(i)[1]] && pieces[opp.get(i)[0]+j][opp.get(i)[1]]!=0){
                     for (int k=0; k<opp.size();k++){
                         //if (Arrays.equals(new int[]{opp.get(k)[0], opp.get(k)[1]}, new int[]{opp.get(i)[0]+j, opp.get(i)[1]})){
@@ -110,10 +111,11 @@ public class board {
                         opp.add(new int[]{opp.get(i)[0]+j, opp.get(i)[1]});// throws ConcurrentModificationException
                     }
                 }
+                in=false;
                 if ((opp.get(i)[1]+j)>=0 && (opp.get(i)[1]+j)<pieces.length && pieces[opp.get(i)[0]][opp.get(i)[1]]==pieces[opp.get(i)[0]][opp.get(i)[1]+j] && pieces[opp.get(i)[0]][opp.get(i)[1]+j]!=0){
                     for (int k=0; k<opp.size();k++){
                         //if (Arrays.equals(new int[]{opp.get(k)[0], opp.get(k)[1]}, new int[]{opp.get(i)[0], opp.get(i)[1]+j})){
-                        if ((opp.get(k)[1] != opp.get(i)[1]+j)){
+                        if ((opp.get(k)[1] == opp.get(i)[1]+j)){
                             in=true;
                         }
                     }
