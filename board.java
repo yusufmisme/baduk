@@ -61,13 +61,17 @@ public class board {
             return false;
         }
         if (pieces[x][y]==0){
+            pieces[x][y]=3;
+            if (!this.capture(this.checkCapture(x, y), x ,y)){
+                errorMsg+="\nCan't capture yourself";
+                return false;
+            }
             if (color){
                 pieces[x][y]=1;
             }
             else{
                 pieces[x][y]=2;
             }
-            this.capture(this.checkCapture(x, y), x ,y);
             return true;
         }
         errorMsg+="\nYou can't play where a piece already exists.";
@@ -83,6 +87,9 @@ public class board {
         }
         return false;
     }
+
+
+
     public ArrayList<int[]> checkCapture(int x,int y){
         ArrayList<int[]> opp = new ArrayList<>();
         for (int i=-1;i<=1;i+=2){
@@ -95,6 +102,72 @@ public class board {
         }
         return opp;
     }
+
+
+    public boolean playable(ArrayList<int[]> oppo, int x, int y){
+        ArrayList<int[]> oppy = new ArrayList<>();
+        oppy.add(new int[]{x,y});
+        boolean iny = false;
+        for (int i=0;i<oppy.size();i++){
+            for (int j=-1;j<=1;j+=2){
+                iny = false;
+                if ((oppy.get(i)[0]+j)>=0 && (oppy.get(i)[0]+j)<pieces.length && pieces[oppy.get(i)[0]][oppy.get(i)[1]]==pieces[oppy.get(i)[0]+j][oppy.get(i)[1]] && pieces[oppy.get(i)[0]+j][oppy.get(i)[1]]!=0){
+                    for (int k=0; k<oppy.size();k++){
+                        if ((Arrays.equals(new int[]{oppy.get(k)[0], oppy.get(k)[1]}, new int[]{oppy.get(i)[0]+j, oppy.get(i)[1]}))){
+                            iny=true;
+                        }
+                    }
+                    if (!iny){
+                        oppy.add(new int[]{oppy.get(i)[0]+j, oppy.get(i)[1]});// throws ConcurrentModificationException
+                    }
+                }
+                iny=false;
+                if ((oppy.get(i)[1]+j)>=0 && (oppy.get(i)[1]+j)<pieces.length && pieces[oppy.get(i)[0]][oppy.get(i)[1]]==pieces[oppy.get(i)[0]][oppy.get(i)[1]+j] && pieces[oppy.get(i)[0]][oppy.get(i)[1]+j]!=0){
+                    for (int k=0; k<oppy.size();k++){
+                        if ((Arrays.equals(new int[]{oppy.get(k)[0], oppy.get(k)[1]}, new int[]{oppy.get(i)[0], oppy.get(i)[1]+j}))){
+                            iny=true;
+                        }
+                    }
+                    if (!iny){
+                        oppy.add(new int[]{oppy.get(i)[0], oppy.get(i)[1]+j});// throws ConcurrentModificationException
+                    }
+                }
+            }
+        }
+        boolean captured = true;
+        for (int i=0;i<oppy.size();i++){
+            for (int j=-1;j<=1;j+=2){
+                if(((oppy.get(i)[0]+j)>=0 && (oppy.get(i)[0]+j)<pieces.length && pieces[oppy.get(i)[0]+j][oppy.get(i)[1]] == 0) || ((oppy.get(i)[1]+j)>=0 && (oppy.get(i)[1]+j)<pieces.length && pieces[oppy.get(i)[0]][oppy.get(i)[1]+j] == 0)){
+                    captured=false;
+                }
+            }
+        }
+        pieces[x][y]=0;
+        int count = 0;
+        int[] liberty = new int[]{99,99};
+        for (int[] thing : oppo){
+            for (int j=-1;j<=1;j+=2){
+                if ((thing[0]+j)>=0 && (thing[0]+j)<pieces.length && pieces[thing[0]+j][thing[1]]==0){
+                    liberty = new int[]{thing[0]+j,thing[1]};
+                    count+=1;
+                }
+                if ((thing[1]+j)>=0 && (thing[1]+j)<pieces.length && pieces[thing[0]][thing[1]+j]==0){
+                    liberty = new int[]{thing[0],thing[1]+j};
+                    count+=1;
+                }
+            }
+        }
+        if (count==1 && x == liberty[0] && y == liberty[0]){
+            return true;
+        }
+        if (captured){
+            return false;
+        }
+        return true;
+    }
+
+
+
     public boolean capture(ArrayList<int[]> opp,int x, int y){
         boolean in = false;
         for (int i=0;i<opp.size();i++){
@@ -152,6 +225,9 @@ public class board {
                 }
             }
             if (captured){
+                if (!this.playable(opp, x, y)){
+                    return false; 
+                }
                 for (int i=0;i<opp.size();i++){
                     if (pieces[opp.get(i)[0]][opp.get(i)[1]]==2){
                         blackPoints+=1;
@@ -162,7 +238,6 @@ public class board {
                     pieces[opp.get(i)[0]][opp.get(i)[1]]=0;
                 }
             }
-            //System.out.println(captured);
         }
         return true;
     }
